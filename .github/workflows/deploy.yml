@@ -1,0 +1,66 @@
+name: Deploy
+
+# 推送或提 PR 时拼装并构建；推送到 main 时再发布到 GitHub Pages。
+# 仓库叫 kuops.github.io，所以站点部署在根路径上；访问地址是绑定好的 https://blog.kernel.fans/。
+#
+# 第一次部署前：Settings → Pages → Build and deployment → Source 选 "GitHub Actions"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 拼装并构建站点
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: "☁️ Checkout repository"
+        uses: actions/checkout@v7
+
+      - name: "🛠️ Use Node.js 24"
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # 模板依赖按模板版本缓存，模板没换就不用重新安装
+      - name: "📦 Cache template dependencies"
+        uses: actions/cache@v4
+        with:
+          path: .build/node_modules
+          key: template-deps-${{ hashFiles('.template-ref') }}
+
+      - name: "🚀 Build the site"
+        run: npm run build
+
+      - name: "📤 Upload build output"
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .build/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: "🚀 Deploy to GitHub Pages"
+        id: deployment
+        uses: actions/deploy-pages@v4

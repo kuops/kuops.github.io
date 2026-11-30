@@ -1,0 +1,13 @@
+{
+  "name": "blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/stage.mjs dev",
+    "build": "node scripts/stage.mjs build",
+    "new": "node scripts/stage.mjs new"
+  },
+  "devDependencies": {
+    "roughjs": "4.6.6"
+  }
+}

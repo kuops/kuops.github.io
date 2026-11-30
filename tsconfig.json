@@ -1,0 +1,11 @@
+{
+  "extends": "./.build/node_modules/astro/tsconfigs/strict.json",
+  "include": ["astro-template.config.ts", "env.d.ts"],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./.build/src/*"],
+      "astro": ["./.build/node_modules/astro/dist/types/index.d.ts"],
+      "astro/*": ["./.build/node_modules/astro/*"]
+    }
+  }
+}

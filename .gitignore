@@ -1,0 +1,10 @@
+# 模板克隆和拼装结果，随时可以删掉重建
+.build/
+
+node_modules/
+
+.DS_Store
+
+# 写作过程的内部材料，不公开
+attachments/writing/
+.opencode/
