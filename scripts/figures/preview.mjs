@@ -41,10 +41,10 @@ const headStyles = readFileSync(
   "utf8"
 ).match(/<style[^>]*>([\s\S]*?)<\/style>/)?.[1];
 if (!headStyles) throw new Error("custom/Head.astro 里没找到 <style>");
-// 页面上深色的规则挂在 html[data-theme="dark"] 上，预览页把它挪到深色那一半
+// 页面上 :root 的规则对两种主题都生效，预览页让它两半都有；深色的规则挂在 html[data-theme="dark"] 上，挪到深色那一半
 const figureVariables = headStyles
   .trim()
-  .replace(":root", ".light")
+  .replace(":root", ".light, .dark")
   .replace('html[data-theme="dark"]', ".dark");
 
 const half = theme => {

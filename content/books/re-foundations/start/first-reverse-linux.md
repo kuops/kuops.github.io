@@ -14,7 +14,7 @@ order: 3
 
 让它停下来的记号叫断点（breakpoint）。断点可以打在一个函数上，也可以打在源码的某一行上。程序跑到那里就停住。它没有退出，只是在等你的下一句话。你说继续，它从停住的地方接着跑。
 
-还有一样东西叫调试信息（debug symbols）。编译器平时只把指令写进可执行文件，变量叫什么、哪一行源码对应哪一段指令，这些都不留。编译的时候加上 `-g`，它才把这些一并存进去。GDB 能按名字找到变量，能把停住的地方显示成源码，靠的都是调试信息。==按名字看变量，靠的是编译时留下的调试信息==。
+还有一样东西叫调试信息（debug symbols）。编译器平时只把指令和数据写进可执行文件，变量是什么类型、哪一行源码对应哪一段指令，这些不留。编译的时候加上 `-g`，它才把这些一并存进去。GDB 能按名字看变量，能把停住的地方显示成源码，靠的都是调试信息。==按名字看变量，靠的是编译时留下的调试信息==。
 
 ## 最小实验：停下来，改掉分数
 
@@ -425,7 +425,7 @@ gcc -O0 arena.c -o arena-plain
 gdb -q ./arena-plain
 ```
 
-拿它当练习是合适的。它是你自己写的程序，弄坏了重编一个就行。去掉调试信息以后，在 GDB 眼里它和别人的程序没什么两样。
+拿它当练习是合适的。它是你自己写的程序，弄坏了重编一个就行。去掉调试信息以后，拿它当别人的程序来练。
 
 还是按 `main` 下断点，运行，看玩家，打印源码：
 
@@ -447,35 +447,86 @@ warning: 1	./elf/<built-in>: No such file or directory
 (gdb)
 ```
 
-同一个断点，带调试信息和不带，差别都在这里：
+下断点和停住是两个时刻。`break main` 敲下去的时候程序还没跑，GDB 告诉你断点设在了哪儿。`run` 以后程序跑到那里停住，GDB 再报告一次停在了哪儿。两个时刻的回答，带调试信息和不带的差别都在这里：
 
 |                | 带 `-g`                                                     | 不带 `-g`                                                 |
 | -------------- | ----------------------------------------------------------- | --------------------------------------------------------- |
 | 启动时         | `Reading symbols from ./arena...`                           | 多一行 `(No debugging symbols found in ./arena-plain)`    |
-| `break main`   | `Breakpoint 1 at 0x…: file arena.c, line 66.`               | `Breakpoint 1 at 0x…`，没有文件和行号                     |
-| 停下来         | `Breakpoint 1, main () at arena.c:66`，后面跟着这一行的源码 | `Breakpoint 1, 0x… in main ()`，只有一个地址              |
+| 下断点时       | `Breakpoint 1 at 0x…: file arena.c, line 66.`               | `Breakpoint 1 at 0x…`，没有文件和行号                     |
+| 停住时         | `Breakpoint 1, main () at arena.c:66`，后面跟着这一行的源码 | `Breakpoint 1, 0x… in main ()`，只有一个地址              |
 | `print player` | 四个数                                                      | `'player' has unknown type; cast it to its declared type` |
 | `list`         | 源码                                                        | `warning: 1	./elf/<built-in>: No such file or directory`  |
 
-函数名 `main` 还认得。函数名是程序运行起来就必须有的，编译器把它记在可执行文件的另一处，和调试信息不是一回事。变量名只存在于调试信息里。拿掉以后，GDB 只知道有这么一个名字，不知道它是什么，里面有什么。
+程序运行用不着名字。可执行文件里装的是指令和数据，CPU 只认地址。函数名、变量名、类型、行号是另外存的，只给你和调试器用。拿掉它们，程序照样跑。
+
+调试器靠的是其中两样。一样是函数名，就是你在源码里写的 `main`、`show_status`。编进文件以后，记的是这个名字在哪个地址，`break main` 靠它。
+
+另一样是调试信息，是 `-g` 存进去的那份，记的是每个变量是什么类型、每一行源码对应哪条指令。`print player` 能列出四个数，停下来时能显示那一行源码，靠的是它。
+
+不带 `-g` 的靶场还留着函数名，所以 `break main` 还能用，只是看不了变量。换一个真正别人的程序：Ubuntu 自带的 `ls`。它是系统自带的，只打开看，不运行，弄不坏。
+
+```console
+gdb -q /usr/bin/ls
+```
+
+```text
+Reading symbols from /usr/bin/ls...
+(No debugging symbols found in /usr/bin/ls)
+(gdb) break main
+Function "main" not defined.
+Make breakpoint pending on future shared library load? (y or [n]) n
+```
+
+三份程序放在一起看：
+
+![三份可执行文件里各有什么：指令和数据三份都有，CPU 运行只用这一样；函数名 arena 和 arena-plain 有，ls 没有；调试信息只有 arena 有](first-reverse-linux-images/02-whats-in-the-file.svg)
+
+`ls` 启动时那句提示和靶场的一模一样，`main` 却下不了了。问话答 `n`。GDB 启动时只报调试信息在不在，不报函数名在不在，所以两份程序它说同一句话，能做的事却不一样。
+
+`break main` 能下，是 GDB 先查到 `main` 这个名字，再找到它对应的地址。断点从来都是下在地址上的，名字只是帮你查出地址。名字没了，GDB 就查不到了，得你告诉它地址。
+
+地址也没有全没。可执行文件的头里记着程序从哪儿开始执行，GDB 不用名字也读得到。还是在 `ls` 里：
+
+```console
+info file
+```
+
+```text
+Symbols from "/usr/bin/ls".
+Local exec file:
+	`/usr/bin/ls', file type elf64-x86-64.
+	Entry point: 0x6d30
+```
+
+后面还有一长串，是文件里每一段的地址范围。这个地址写在 `ls` 这个文件里，`ls` 的版本不同，数就不同，照自己屏幕上的敲。入口点不是 `main`，是编译器放进去的启动代码，由它往下调到 `main`。照着这个地址下断点，照样下得了：
+
+```console
+break *0x6d30
+```
+
+```text
+Breakpoint 1 at 0x6d30
+```
+
+`*` 的意思是后面给的是地址，不是名字。
 
 手里的程序没有调试信息的时候，就是这样，你能用的只剩地址。怎么只凭地址把程序看明白，是后面各章的事。
 
 ## 识别清单
 
-| 看到什么                                                  | 想到什么                                                       |
-| --------------------------------------------------------- | -------------------------------------------------------------- |
-| 启动时有一行 `(No debugging symbols found in …)`          | 这个程序没带调试信息。自己编的程序，编译时加上 `-g`            |
-| `'player' has unknown type; cast it to its declared type` | 同上。GDB 找到了这个名字，不知道它是什么                       |
-| `No symbol "socre" in current context.`                   | 名字敲错了。照源码再敲一遍                                     |
-| `Function "sho_status" not defined.`，后面跟一句问话      | 函数名敲错了。问话答 `n`                                       |
-| `No line 1000 in the current file.`                       | 行号超出了文件。`list` 能看到源码到第几行                      |
-| `Undefined command: "ls".  Try "help".`                   | 在 GDB 里敲了别的程序的命令。GDB 只认自己的命令，退出用 `quit` |
-| `No symbol "abc" in current context.`                     | `set var` 的右边要写一个数                                     |
-| `(y or n)`                                                | GDB 在等你确认。答 `y` 或 `n`，答别的它会再问一遍              |
-| 断点下了，程序没停                                        | 程序没走到那一行。看它刚才的输出，是不是走了另一个分支         |
-| 停着的时候，屏幕上的数和 `print` 出来的不一样             | 屏幕上是上一帧。断点那一行和它前面几行已经改了内存，还没重画   |
-| 程序停着，敲游戏的命令没反应                              | 现在是 GDB 在听。要接着玩，先 `continue`                       |
+| 看到什么                                                  | 想到什么                                                               |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 启动时有一行 `(No debugging symbols found in …)`          | 这个程序没带调试信息。自己编的程序，编译时加上 `-g`                    |
+| `'player' has unknown type; cast it to its declared type` | 同上。GDB 找到了这个名字，不知道它是什么                               |
+| `No symbol "socre" in current context.`                   | 名字敲错了。照源码再敲一遍                                             |
+| `Function "sho_status" not defined.`，后面跟一句问话      | 函数名敲错了，或者这个程序里没有它的名字。问话答 `n`                   |
+| `No line 1000 in the current file.`                       | 行号超出了文件。`list` 能看到源码到第几行                              |
+| `Undefined command: "ls".  Try "help".`                   | 在 GDB 里敲了别的程序的命令。GDB 只认自己的命令，退出用 `quit`         |
+| `No symbol "abc" in current context.`                     | `set var` 的右边要写一个数                                             |
+| `(y or n)`                                                | GDB 在等你确认。答 `y` 或 `n`，答别的它会再问一遍                      |
+| 断点下了，程序没停                                        | 程序没走到那一行。看它刚才的输出，是不是走了另一个分支                 |
+| 停着的时候，屏幕上的数和 `print` 出来的不一样             | 屏幕上是上一帧。断点那一行和它前面几行已经改了内存，还没重画           |
+| 程序停着，敲游戏的命令没反应                              | 现在是 GDB 在听。要接着玩，先 `continue`                               |
 
 ## 练习
 
