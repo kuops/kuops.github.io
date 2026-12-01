@@ -75,4 +75,4 @@ fig.text(ADDR_X, bottom + 17, programBottom, { anchor: "end", mono: true, muted:
 fig.polyline([[RX + 4, top], [RX - 4, top], [RX - 4, bottom], [RX + 4, bottom]], { width: 1.1 });
 fig.text(RX + 10, (top + bottom) / 2, "/usr/bin/cat", { baseline: "middle", size: 12, mono: true });
 
-for (const f of fig.save(out("memory-layout.svg"))) console.log(`▶ 已生成 ${f.file.replace(process.cwd() + "/", "")}（${f.theme}，${f.bytes} 字节）`);
+for (const f of fig.save(out("memory-layout.svg"))) console.log(`▶ 已生成 ${f.file.replace(process.cwd() + "/", "")}（${f.bytes} 字节）`);

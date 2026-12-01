@@ -1,0 +1,29 @@
+---
+// 渲染于每页 <head> 末尾。这里只放示意图（scripts/figures/figure.mjs 画的）要用的颜色变量。
+// 图写进页面以后，颜色取自这些变量，切换主题时跟着变。
+// 混法照模板 MermaidRenderer.astro 给 Mermaid 图配色的那套，示意图和流程图就是同一副颜色：
+// 文字是前景色，框线和强调色是强调色，底色是页面底色掺一点强调色。
+// figure.mjs 里的 palettes 是同一套算法在模板默认配色下算出来的数，改了算法两处一起改。
+type Props = {
+  title: string;
+  description: string;
+};
+
+const {}: Props = Astro.props;
+---
+
+<style is:global>
+  :root {
+    --figure-text: var(--foreground);
+    --figure-muted: var(--muted-foreground);
+    --figure-accent: var(--accent);
+    --figure-ink: var(--accent);
+    --figure-fill: color-mix(in srgb, var(--background), var(--accent) 9%);
+    --figure-hatch: color-mix(in srgb, var(--background), var(--accent) 30%);
+  }
+
+  html[data-theme="dark"] {
+    --figure-fill: color-mix(in srgb, var(--background), var(--accent) 20%);
+    --figure-hatch: color-mix(in srgb, var(--background), var(--accent) 40%);
+  }
+</style>

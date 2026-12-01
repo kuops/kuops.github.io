@@ -28,4 +28,4 @@ for (const [i, reg] of [[2, "RBP"], [4, "RSP"]]) {
   fig.text(458, cells[i].cy, reg, { baseline: "middle", mono: true });
 }
 
-for (const f of fig.save(out("stack-frame.svg"))) console.log(`▶ 已生成 ${f.file.replace(process.cwd() + "/", "")}（${f.theme}，${f.bytes} 字节）`);
+for (const f of fig.save(out("stack-frame.svg"))) console.log(`▶ 已生成 ${f.file.replace(process.cwd() + "/", "")}（${f.bytes} 字节）`);

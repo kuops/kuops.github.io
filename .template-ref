@@ -1,4 +1,4 @@
 # 模板仓库，和固定的版本（commit sha 或 tag）。
 # 升级模板：改第二行，然后跑 npm run dev 看效果，没问题再提交
 https://github.com/kuops/astro-template.git
-0e11fe6dc855f5355e07cf4519be8221dbb5cb81
+39f54271c2369f0bfce25eeff885d1e2148421b7
