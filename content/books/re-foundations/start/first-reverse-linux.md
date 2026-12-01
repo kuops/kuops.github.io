@@ -152,7 +152,7 @@ int main(void) {
 
    每次都按 `a`。打到食人魔，你会死：
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=arena.txt
    You hit the Ogre for 25.
    The Ogre hits you for 20.
 
@@ -165,7 +165,7 @@ int main(void) {
    gdb -q ./arena
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    Reading symbols from ./arena...
    (gdb)
    ```
@@ -178,7 +178,7 @@ int main(void) {
    break show_status
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    Breakpoint 1 at 0x…: file arena.c, line 29.
    ```
 
@@ -190,7 +190,7 @@ int main(void) {
    run
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    Starting program: /home/you/arena/arena
    [Thread debugging using libthread_db enabled]
    Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
@@ -209,7 +209,7 @@ int main(void) {
    print player
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    $1 = {hp = 100, max_hp = 100, gold = 0, score = 0}
    ```
 
@@ -219,7 +219,7 @@ int main(void) {
    print player.score
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    $2 = 0
    ```
 
@@ -229,7 +229,7 @@ int main(void) {
    print &player.score
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    $3 = (int *) 0x… <player+12>
    ```
 
@@ -247,7 +247,7 @@ int main(void) {
    print player
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    $4 = {hp = 100, max_hp = 100, gold = 0, score = 999}
    ```
 
@@ -257,7 +257,7 @@ int main(void) {
    continue
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    Continuing.
 
    HP 100/100   Gold 0   Score 999
@@ -284,7 +284,7 @@ int main(void) {
    delete
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    Delete all breakpoints, watchpoints, tracepoints, and catchpoints? (y or n) y
    ```
 
@@ -294,7 +294,7 @@ int main(void) {
    continue
    ```
 
-   ```text
+   ```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
    Continuing.
 
    HP 95/100   Gold 0   Score 999
@@ -323,7 +323,7 @@ list attack
 
 它一次显示十行，从函数前面的几行开始。再敲一次 `list` 往下翻：
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 55	        player.gold += 10;
 56	        player.score += 100;
 57	        printf("The %s dies. You loot 10 gold and gain 100 score.\n", enemy->name);
@@ -343,12 +343,12 @@ list attack
 break 56
 ```
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 Breakpoint 1 at 0x…: file arena.c, line 56.
 (gdb) run
 ```
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 Starting program: /home/you/arena/arena
 [Thread debugging using libthread_db enabled]
 Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
@@ -378,7 +378,7 @@ Breakpoint 1, attack () at arena.c:56
 print player
 ```
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 $1 = {hp = 95, max_hp = 100, gold = 10, score = 0}
 ```
 
@@ -394,15 +394,20 @@ $1 = {hp = 95, max_hp = 100, gold = 10, score = 0}
 continue
 ```
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 Continuing.
 The Rat dies. You loot 10 gold and gain 100 score.
 
 HP 95/100   Gold 10   Score 100
 Enemy: Wolf, HP 60
 [a]ttack   [h]eal 20g   [q]uit
->
+> ^C
+Program received signal SIGINT, Interrupt.
+0x… in __GI___libc_read (fd=0, buf=0x…, nbytes=1024) at ../sysdeps/unix/sysv/linux/read.c:26
+warning: 26	../sysdeps/unix/sysv/linux/read.c: No such file or directory
 ```
+
+分数加上了，程序接着画出了下一帧，又在等输入。这时候敲进去的是游戏在听，不是 GDB。要回到 GDB，按 <kbd>Ctrl</kbd> + <kbd>C</kbd>，程序被中断，停在它正等着读输入的地方。后面那句 `warning` 是 GDB 想显示这一行的源码，找不到文件，和前面 `list` 那句是一回事。
 
 不想玩了，让被调试的程序就此结束：
 
@@ -410,7 +415,7 @@ Enemy: Wolf, HP 60
 kill
 ```
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 Kill the program being debugged? (y or n) y
 [Inferior 1 (process …) killed]
 (gdb)
@@ -429,7 +434,7 @@ gdb -q ./arena-plain
 
 还是按 `main` 下断点，运行，看玩家，打印源码：
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 Reading symbols from ./arena-plain...
 (No debugging symbols found in ./arena-plain)
 (gdb) break main

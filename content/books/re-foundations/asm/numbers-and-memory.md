@@ -246,7 +246,7 @@ int main(void) {
    cl /nologo /W3 /FAs bytes.c /Fe:bytes-x64.exe
    ```
 
-   ```text
+   ```text gen=re-foundations/asm/numbers-and-memory/bytes.c@msvc-x64-debug file=cl.txt
    bytes.c
    ```
 
@@ -256,7 +256,7 @@ int main(void) {
    cl /nologo /W3 /FAs bytes.c /Fe:bytes-x86.exe
    ```
 
-   ```text
+   ```text gen=re-foundations/asm/numbers-and-memory/bytes.c@msvc-x86-debug file=cl.txt
    bytes.c
    ```
 
@@ -476,7 +476,7 @@ int main(void) {
 
    `4xb` 中间那个字母管格式：`x` 是十六进制，`d` 是十进制，按有符号读。
 
-   ```text
+   ```text gen=re-foundations/asm/numbers-and-memory/bytes.c@gcc-x64-debug file=gdb.txt
    Reading symbols from ./bytes...
    (gdb) break 20
    Breakpoint 1 at 0x1280: file bytes.c, line 20.
@@ -584,7 +584,7 @@ Linux 这一列用第 3 章的靶场。把它带 `-g` 编出来的那一个再�
 gdb -q ./arena
 ```
 
-```text
+```text gen=arena/arena.c@gcc-x64-debug file=gdb.txt
 Reading symbols from ./arena...
 (gdb) break show_status
 Breakpoint 1 at 0x11b5: file arena.c, line 29.
@@ -598,6 +598,8 @@ Breakpoint 1, show_status () at arena.c:29
 29	    struct Monster *enemy = &monsters[current];
 (gdb) print player
 $1 = {hp = 100, max_hp = 100, gold = 0, score = 0}
+(gdb) print &player
+$2 = (struct Player *) 0x555555558010 <player>
 (gdb) x/4xw &player
 0x555555558010 <player>:	0x00000064	0x00000064	0x00000000	0x00000000
 (gdb) x/16xb &player
